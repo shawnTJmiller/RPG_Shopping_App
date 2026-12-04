@@ -4,15 +4,14 @@ namespace GurpsShoppingApp.Screens;
 
 public sealed class SubMenuScreen : MenuScreenBase
 {
-    private readonly IReadOnlyList<MenuOption> _options;
+    private readonly List<MenuOption> _options = new()
+    {
+        new("BACK TO MAIN MENU", navigator => navigator.NavigateTo(new HomeMenuScreen()))
+    };
 
-    public SubMenuScreen(string title, IReadOnlyList<MenuOption>? options = null)
+    public SubMenuScreen(string title)
     {
         Title = title;
-        _options = options ?? new List<MenuOption>
-        {
-            new("BACK TO MAIN MENU", navigator => navigator.NavigateTo(new HomeMenuScreen()))
-        };
     }
 
     protected override IReadOnlyList<MenuOption> Options => _options;
