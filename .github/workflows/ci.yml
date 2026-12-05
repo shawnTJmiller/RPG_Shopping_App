@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  dotnet:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - run: dotnet build .\GurpsShoppingApp.csproj --configuration Release
+      - run: dotnet test .\GurpsShoppingApp.Tests\GurpsShoppingApp.Tests.csproj --configuration Release
+      - name: Parse deployment scripts
+        shell: pwsh
+        run: |
+          $failed = $false
+          Get-ChildItem .\database\Deployment -Filter *.ps1 | ForEach-Object {
+            $tokens = $null
+            $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$tokens, [ref]$errors) | Out-Null
+            if ($errors.Count -gt 0) {
+              $failed = $true
+              $errors | ForEach-Object { Write-Error $_.Message }
+            }
+          }
+          if ($failed) { exit 1 }
+
+  database-migrations:
+    runs-on: ubuntu-latest
+    services:
+      sqlserver:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: Y
+          MSSQL_PID: Developer
+          MSSQL_SA_PASSWORD: "Gurps-CI-Only_9xQ!7pL4"
+        ports:
+          - 1433:1433
+        options: >-
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P 'Gurps-CI-Only_9xQ!7pL4' -C -Q 'SELECT 1' || exit 1"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create isolated test database
+        run: docker exec "${{ job.services.sqlserver.id }}" /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P 'Gurps-CI-Only_9xQ!7pL4' -C -b -Q "CREATE DATABASE [GURPS_CI];"
+      - name: Apply versioned migrations
+        run: |
+          docker cp database/Migrations "${{ job.services.sqlserver.id }}:/tmp/Migrations"
+          docker exec "${{ job.services.sqlserver.id }}" /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P 'Gurps-CI-Only_9xQ!7pL4' -C -b -d GURPS_CI -i /tmp/Migrations/V001__Initial_Domain_Schemas.sql
+          docker exec "${{ job.services.sqlserver.id }}" /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P 'Gurps-CI-Only_9xQ!7pL4' -C -b -d GURPS_CI -i /tmp/Migrations/V002__Reference_Definitions_And_Vehicle_Detail.sql
+          docker exec "${{ job.services.sqlserver.id }}" /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P 'Gurps-CI-Only_9xQ!7pL4' -C -b -d GURPS_CI -i /tmp/Migrations/V003__Equipment_Variants_And_Modifier_Effects.sql
+      - name: Confirm domain schemas and relationships
+        run: docker exec "${{ job.services.sqlserver.id }}" /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P 'Gurps-CI-Only_9xQ!7pL4' -C -b -d GURPS_CI -Q "IF (SELECT COUNT(*) FROM sys.schemas WHERE name IN (N'Reference',N'Equipment',N'Shopping',N'Characters',N'Creatures',N'World')) <> 6 THROW 51000, 'Required schemas missing', 1; IF NOT EXISTS (SELECT 1 FROM sys.foreign_keys WHERE referenced_object_id = OBJECT_ID(N'Equipment.Items') AND parent_object_id = OBJECT_ID(N'Shopping.MerchantInventory')) THROW 51001, 'Cross-schema inventory relationship missing', 1;"
