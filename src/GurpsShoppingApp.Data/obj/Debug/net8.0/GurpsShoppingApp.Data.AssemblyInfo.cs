@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("GurpsShoppingApp.Data")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+59c9e265284da741066d49d02cf45a1a812cf428")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+3257a910a0e11c9108cefb7b15659aea5879119f")]
 [assembly: System.Reflection.AssemblyProductAttribute("GurpsShoppingApp.Data")]
 [assembly: System.Reflection.AssemblyTitleAttribute("GurpsShoppingApp.Data")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

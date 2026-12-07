@@ -1,84 +1,62 @@
 # GURPS Shopping App
 
-A .NET 8 console application that provides a keyboard-navigable shopping menu for GURPS. The home menu can load its entries from Azure SQL, allowing menu labels, ordering, exit behavior, and destination screen titles to be maintained in the database. If the database is unavailable or no home menu entries are returned, the app displays a built-in fallback menu.
+A .NET 8 console application and modular foundation for a GURPS toolkit. Shopping remains the first domain; reusable GURPS definitions and equipment are separated from merchant pricing and inventory.
 
-## Features
+## Projects
 
-- Text-based menu navigation using arrow keys, Enter, or a menu item's number.
-- Azure SQL-backed `HOME` menu items, ordered by sort order and ID.
-- Built-in `BUY`, `SELL`, `TRADE`, `ADD ITEMS TO LIST`, and `CLOSE APP` fallback entries.
-- Azure SQL connectivity with encrypted connections, certificate validation, connection retries, and retry of transient menu-query failures.
-- Microsoft Entra ID authentication by default when SQL credentials are not provided; SQL authentication is supported for environments that require it.
+- `GurpsShoppingApp.csproj`: existing console application and composition root.
+- `src/GurpsShoppingApp.Core`: provider-independent domain records and repository contracts.
+- `src/GurpsShoppingApp.Data`: SQL Server connection configuration and parameterized repositories.
+- `GurpsShoppingApp.Tests`: focused unit tests for secure connection configuration.
+- `database`: SQL Server-compatible schemas, ordered migrations, deployment and recovery scripts.
 
-## Requirements
+When database settings are present, BUY browses equipment categories and items through the SQL catalog repository. Without database settings, the existing menu remains usable offline. SELL, TRADE, and list management remain placeholders; purchase/transaction behavior awaits explicit interaction requirements and verified source data.
 
-- .NET 8 SDK.
-- For database-backed menus: network access to the configured Azure SQL server and a database identity authorized to read `dbo.MenuItems`.
-- For local Microsoft Entra authentication: Azure CLI installed and signed in with an authorized account (`az login`).
+## Local Development
 
-The default SQL endpoint is `rec-ttg-stjm.database.windows.net`, database `gurps-shopping-app`. These defaults can be overridden using the environment variables below. The Azure SQL server firewall must allow the machine's outbound network, or the app must connect through an approved private endpoint.
+Prerequisites: .NET 8 SDK, a local SQL Server instance, `sqlcmd`, and Windows credentials with permission to create databases. Local connections use Windows Authentication, encryption, and certificate validation. Configure SQL Server with a certificate whose identity matches the configured server name and whose issuer is trusted by the client. The current local instance presents an untrusted certificate chain, so the app will reject its connection until that is corrected. Do not disable certificate validation to work around local TLS setup.
 
-## Launch
-
-From the repository directory, restore packages and run the app:
+Configure the application process for one environment. Specific environment values take precedence over generic values:
 
 ```powershell
-dotnet restore
-dotnet run --project .\GurpsShoppingApp.csproj
+$env:GURPS_ENVIRONMENT = "Development"
+$env:GURPS_SQL_SERVER_DEVELOPMENT = "localhost"
+$env:GURPS_SQL_DATABASE_DEVELOPMENT = "GURPS_Dev"
+$env:GURPS_SQL_AUTHENTICATION_DEVELOPMENT = "Windows"
 ```
 
-With the defaults, the app attempts to connect using the local Azure identity. If Azure SQL is not reachable or the query fails, the home menu falls back to the built-in options.
+Alternatively, `appsettings.json` and `appsettings.<Environment>.json` can contain a `Gurps:Database` section with `Server`, `Database`, and `Authentication` values. `appsettings.Local.json` is loaded as a local override and is ignored by Git. Environment variables override JSON settings. Do not put credentials in any JSON file; use Windows or Entra passwordless authentication and have the hosting environment inject configuration.
 
-## Database configuration
+Accepted `GURPS_ENVIRONMENT` values are `Development`, `Staging`, and `Production`. Authentication modes are `Windows`, `ActiveDirectoryDefault`, and `ActiveDirectoryManagedIdentity`. Credentials and connection strings should not be committed.
 
-To override the server or database in PowerShell:
+Initialize or advance one local environment without dropping or replacing an existing database:
 
 ```powershell
-$env:AZURE_SQL_SERVER = "your-server.database.windows.net"
-$env:AZURE_SQL_DATABASE = "your-database"
-$env:AZURE_SQL_USE_MANAGED_IDENTITY = "true"
-dotnet run --project .\GurpsShoppingApp.csproj
+.\database\Deployment\Initialize-LocalDatabases.ps1 -Environment Development
+.\database\Deployment\Initialize-LocalDatabases.ps1 -Environment Staging
 ```
 
-For local Microsoft Entra authentication, sign in with Azure CLI first. On an Azure host, enable a managed identity for the application. In either case, configure a Microsoft Entra administrator on the SQL logical server, create a database user for the identity, and grant only the required permissions. The menu currently needs read access to `dbo.MenuItems`.
-
-SQL authentication is available if needed. Use a secure secret store or set credentials only in the current process environment; do not commit credentials or a populated connection string:
+Production requires an explicit confirmation and a working backup destination. Set `GURPS_BACKUP_DIRECTORY` or pass `-BackupDirectory`; otherwise the script asks SQL Server for its configured backup path:
 
 ```powershell
-$env:AZURE_SQL_USER = "appuser"
-$env:AZURE_SQL_PASSWORD = "<secret>"
-$env:AZURE_SQL_USE_MANAGED_IDENTITY = "false"
-dotnet run --project .\GurpsShoppingApp.csproj
+.\database\Deployment\Initialize-LocalDatabases.ps1 -Environment Production -ConfirmProduction -BackupDirectory "D:\GurpsSqlBackups"
 ```
 
-Supported environment variables:
+`-Environment All` creates missing targets only. It also requires `-ConfirmProduction`; production migrations take a verified backup first. Existing databases are never dropped by initialization. The development schema used during implementation was validated and registered in migration history using the adoption path; no data was seeded.
 
-| Variable | Purpose |
-| --- | --- |
-| `AZURE_SQL_CONNECTIONSTRING` | Optional full connection string; TLS and retry settings are enforced by the app. |
-| `AZURE_SQL_SERVER` | SQL logical server hostname. |
-| `AZURE_SQL_DATABASE` | Database name. |
-| `AZURE_SQL_USE_MANAGED_IDENTITY` | Set to `true` to use Azure identity or `false` to disable it. If omitted, identity is used unless both SQL username and password are supplied. |
-| `AZURE_SQL_USER` | SQL authentication username. |
-| `AZURE_SQL_PASSWORD` | SQL authentication password. |
-
-More security and provisioning guidance is in [AZURE_DATABASE_SECURITY.md](AZURE_DATABASE_SECURITY.md).
-
-## Menu data expectations
-
-The app reads the `dbo.MenuItems` table using these columns:
-
-- `Id` (integer)
-- `MenuName` (string; the home screen loads rows where this is `HOME`)
-- `Label` (string)
-- `TargetScreen` (nullable string)
-- `IsExit` (boolean)
-- `SortOrder` (integer)
-
-Rows are ordered by `SortOrder` and then `Id`. Selecting a row marked `IsExit` closes the app; otherwise its `TargetScreen` (or its label when the target is empty) becomes the displayed submenu title.
-
-## Run tests
+Run the app and checks:
 
 ```powershell
+dotnet run --project .\GurpsShoppingApp.csproj
 dotnet test .\GurpsShoppingApp.Tests\GurpsShoppingApp.Tests.csproj
 ```
+
+## Database Layout
+
+The initial migrations create `Reference`, `Equipment`, `Shopping`, `Characters`, `Creatures`, and `World` schemas in each environment database. Reference, Equipment, and Shopping have initial normalized tables and cross-schema foreign keys. Characters, Creatures, and World are schema placeholders only; their tables are deferred until requirements define their relationships and constraints.
+
+See [database architecture](docs/Architecture/Database-Architecture.md), [migration runbook](docs/Database/Migration-Runbook.md), [backup and recovery](docs/Database/Backup-Recovery.md), and [Azure SQL readiness](docs/Database/Azure-SQL-Migration.md).
+
+## Source Data Status
+
+No Basic Set source files, licensed data exports, existing populated database, or verified equipment records were present in the workspace. The schema preserves original display expressions, conditional statistics, modifiers, source references, and notes, but official equipment and reference rows have intentionally not been fabricated or seeded. The [coverage matrix](docs/Database/Equipment-Data-Coverage.csv) marks source review as blocked pending lawful source material.
