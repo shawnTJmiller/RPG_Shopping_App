@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "QkzxK+6ZIJ0=",
+  "dgSpecHash": "4oeySdvMte4=",
   "success": true,
-  "projectFilePath": "C:\\Code\\GurpsShoppingApp\\GurpsShoppingApp.Tests\\GurpsShoppingApp.Tests.csproj",
+  "projectFilePath": "c:\\Code\\GurpsShoppingApp\\GurpsShoppingApp.Tests\\GurpsShoppingApp.Tests.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\Shawn Miller\\.nuget\\packages\\azure.core\\1.44.1\\azure.core.1.44.1.nupkg.sha512",
     "C:\\Users\\Shawn Miller\\.nuget\\packages\\azure.identity\\1.13.2\\azure.identity.1.13.2.nupkg.sha512",

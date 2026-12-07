@@ -1,7 +1,7 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Code\\GurpsShoppingApp\\GurpsShoppingApp.Tests\\GurpsShoppingApp.Tests.csproj": {}
+    "c:\\Code\\GurpsShoppingApp\\GurpsShoppingApp.Tests\\GurpsShoppingApp.Tests.csproj": {}
   },
   "projects": {
     "C:\\Code\\GurpsShoppingApp\\GurpsShoppingApp.csproj": {
@@ -97,14 +97,14 @@
         }
       }
     },
-    "C:\\Code\\GurpsShoppingApp\\GurpsShoppingApp.Tests\\GurpsShoppingApp.Tests.csproj": {
+    "c:\\Code\\GurpsShoppingApp\\GurpsShoppingApp.Tests\\GurpsShoppingApp.Tests.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Code\\GurpsShoppingApp\\GurpsShoppingApp.Tests\\GurpsShoppingApp.Tests.csproj",
+        "projectUniqueName": "c:\\Code\\GurpsShoppingApp\\GurpsShoppingApp.Tests\\GurpsShoppingApp.Tests.csproj",
         "projectName": "GurpsShoppingApp.Tests",
-        "projectPath": "C:\\Code\\GurpsShoppingApp\\GurpsShoppingApp.Tests\\GurpsShoppingApp.Tests.csproj",
+        "projectPath": "c:\\Code\\GurpsShoppingApp\\GurpsShoppingApp.Tests\\GurpsShoppingApp.Tests.csproj",
         "packagesPath": "C:\\Users\\Shawn Miller\\.nuget\\packages\\",
-        "outputPath": "C:\\Code\\GurpsShoppingApp\\GurpsShoppingApp.Tests\\obj\\",
+        "outputPath": "c:\\Code\\GurpsShoppingApp\\GurpsShoppingApp.Tests\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
