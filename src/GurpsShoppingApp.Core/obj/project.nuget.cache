@@ -1,12 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "icWpyNdVDGU=",
+  "dgSpecHash": "i0kSVdT43NA=",
   "success": true,
-  "projectFilePath": "c:\\Code\\GurpsShoppingApp\\src\\GurpsShoppingApp.Core\\GurpsShoppingApp.Core.csproj",
-  "expectedPackageFiles": [
-    "C:\\Users\\Shawn Miller\\.nuget\\packages\\microsoft.netcore.app.ref\\8.0.26\\microsoft.netcore.app.ref.8.0.26.nupkg.sha512",
-    "C:\\Users\\Shawn Miller\\.nuget\\packages\\microsoft.windowsdesktop.app.ref\\8.0.26\\microsoft.windowsdesktop.app.ref.8.0.26.nupkg.sha512",
-    "C:\\Users\\Shawn Miller\\.nuget\\packages\\microsoft.aspnetcore.app.ref\\8.0.26\\microsoft.aspnetcore.app.ref.8.0.26.nupkg.sha512"
-  ],
+  "projectFilePath": "C:\\Code\\GurpsShoppingApp\\src\\GurpsShoppingApp.Core\\GurpsShoppingApp.Core.csproj",
+  "expectedPackageFiles": [],
   "logs": []
 }
