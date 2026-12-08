@@ -1,6 +1,6 @@
 # GURPS Shopping App
 
-A .NET 8 console application and modular foundation for a GURPS toolkit. Shopping remains the first domain; reusable GURPS definitions and equipment are separated from merchant pricing and inventory.
+A .NET 11 console application and modular foundation for a GURPS toolkit. Shopping remains the first domain; reusable GURPS definitions and equipment are separated from merchant pricing and inventory.
 
 ## Projects
 
@@ -14,7 +14,7 @@ When database settings are present, BUY browses equipment categories and items t
 
 ## Local Development
 
-Prerequisites: .NET 8 SDK, a local SQL Server instance, `sqlcmd`, and Windows credentials with permission to create databases. Local connections use Windows Authentication, encryption, and certificate validation. Configure SQL Server with a certificate whose identity matches the configured server name and whose issuer is trusted by the client. The current local instance presents an untrusted certificate chain, so the app will reject its connection until that is corrected. Do not disable certificate validation to work around local TLS setup.
+Prerequisites: .NET 11 SDK, a local SQL Server instance, `sqlcmd`, and Windows credentials with permission to create databases. Local connections use Windows Authentication, encryption, and certificate validation. Configure SQL Server with a certificate whose identity matches the configured server name and whose issuer is trusted by the client. The current local instance presents an untrusted certificate chain, so the app will reject its connection until that is corrected. Do not disable certificate validation to work around local TLS setup.
 
 Configure the application process for one environment. Specific environment values take precedence over generic values:
 
