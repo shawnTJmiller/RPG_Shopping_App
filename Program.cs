@@ -18,10 +18,16 @@ internal static class Program
             .AddEnvironmentVariables()
             .Build();
         var databaseOptions = DatabaseOptions.TryFromConfiguration(configuration, environment);
-        var equipmentCatalog = databaseOptions is null
+        var connectionFactory = databaseOptions is null
             ? null
-            : new SqlEquipmentCatalog(new SqlConnectionFactory(databaseOptions));
-        var host = new ApplicationHost(equipmentCatalog);
+            : new SqlConnectionFactory(databaseOptions);
+        var equipmentCatalog = connectionFactory is null
+            ? null
+            : new SqlEquipmentCatalog(connectionFactory);
+        var tableRepository = connectionFactory is null
+            ? null
+            : new SqlDatabaseTableRepository(connectionFactory);
+        var host = new ApplicationHost(equipmentCatalog, tableRepository);
         host.Run();
     }
 }

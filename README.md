@@ -7,10 +7,10 @@ A .NET 11 console application and modular foundation for a GURPS toolkit. Shoppi
 - `GurpsShoppingApp.csproj`: existing console application and composition root.
 - `src/GurpsShoppingApp.Core`: provider-independent domain records and repository contracts.
 - `src/GurpsShoppingApp.Data`: SQL Server connection configuration and parameterized repositories.
-- `GurpsShoppingApp.Tests`: focused unit tests for secure connection configuration.
+- `GurpsShoppingApp.Tests`: focused unit tests for database configuration and table input validation.
 - `database`: SQL Server-compatible schemas, ordered migrations, deployment and recovery scripts.
 
-When database settings are present, BUY browses equipment categories and items through the SQL catalog repository. Without database settings, the existing menu remains usable offline. SELL, TRADE, and list management remain placeholders; purchase/transaction behavior awaits explicit interaction requirements and verified source data.
+When database settings are present, BUY browses equipment categories and items through the SQL catalog repository. ADD ITEMS TO LIST browses visible database schemas and tables and inserts one parameterized row at a time; generated columns are skipped, blank input becomes `NULL`, and integer and bit values are validated. `Configure-ApplicationRole.sql` grants the runtime role `INSERT` permission across the application schemas; rerun it on existing databases to apply the grants. UPLOAD FILE, SELL, and TRADE remain placeholders; purchase/transaction behavior awaits explicit interaction requirements and verified source data. Without database settings, the menu remains usable offline.
 
 ## Local Development
 

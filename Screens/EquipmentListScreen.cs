@@ -9,13 +9,18 @@ namespace GurpsShoppingApp.Screens;
 public sealed class EquipmentListScreen : MenuScreenBase
 {
     private readonly IEquipmentCatalog _equipmentCatalog;
+    private readonly IDatabaseTableRepository? _tableRepository;
     private readonly EquipmentCategory _category;
     private readonly IReadOnlyList<MenuOption> _options;
 
-    public EquipmentListScreen(IEquipmentCatalog equipmentCatalog, EquipmentCategory category)
+    public EquipmentListScreen(
+        IEquipmentCatalog equipmentCatalog,
+        EquipmentCategory category,
+        IDatabaseTableRepository? tableRepository = null)
     {
         _equipmentCatalog = equipmentCatalog;
         _category = category;
+        _tableRepository = tableRepository;
         var options = new List<MenuOption>();
 
         try
@@ -36,7 +41,7 @@ public sealed class EquipmentListScreen : MenuScreenBase
         }
 
         options.Add(new MenuOption("BACK TO CATEGORIES", navigator =>
-            navigator.NavigateTo(new EquipmentCategoryScreen(_equipmentCatalog))));
+            navigator.NavigateTo(new EquipmentCategoryScreen(_equipmentCatalog, _tableRepository))));
         _options = options;
     }
 

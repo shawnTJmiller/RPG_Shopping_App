@@ -21,7 +21,7 @@ Run from the repository root with Windows Authentication and `sqlcmd` available:
 
 The initializer creates a target only if it does not exist. To initialize all three local targets, including production, use `-Environment All -ConfirmProduction -BackupDirectory <path>`. Production migrations require a verified backup before each unapplied migration. Create the backup directory outside the repository and grant the SQL Server service account write access to it.
 
-After schema deployment, run `database/Deployment/Configure-ApplicationRole.sql` as a database administrator and add the intended Windows or Entra database principal to `GurpsAppRuntime`. Do not run the application as `sa` or `dbo`. The role grants read access to reference/equipment/shopping, plus only the current transaction inserts and inventory update needed for future write workflows.
+After schema deployment, run `database/Deployment/Configure-ApplicationRole.sql` as a database administrator and add the intended Windows or Entra database principal to `GurpsAppRuntime`. Do not run the application as `sa` or `dbo`. The role grants read access to reference/equipment/shopping, insert access across the Reference, Equipment, Shopping, Characters, Creatures, and World schemas for the table-entry menu, and update access to shopping inventory.
 
 For application connections, configure SQL Server with a client-trusted certificate whose subject alternative name matches the configured `GURPS_SQL_SERVER_<ENV>` value. `sqlcmd -E` validation does not prove that the .NET client trusts the SQL certificate; the app correctly rejects an untrusted certificate.
 

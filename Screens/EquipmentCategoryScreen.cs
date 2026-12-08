@@ -8,11 +8,15 @@ namespace GurpsShoppingApp.Screens;
 public sealed class EquipmentCategoryScreen : MenuScreenBase
 {
     private readonly IEquipmentCatalog _equipmentCatalog;
+    private readonly IDatabaseTableRepository? _tableRepository;
     private readonly IReadOnlyList<MenuOption> _options;
 
-    public EquipmentCategoryScreen(IEquipmentCatalog equipmentCatalog)
+    public EquipmentCategoryScreen(
+        IEquipmentCatalog equipmentCatalog,
+        IDatabaseTableRepository? tableRepository = null)
     {
         _equipmentCatalog = equipmentCatalog;
+        _tableRepository = tableRepository;
         var options = new List<MenuOption>();
 
         try
@@ -26,7 +30,8 @@ public sealed class EquipmentCategoryScreen : MenuScreenBase
             {
                 options.AddRange(categories.Select(category => new MenuOption(
                     category.Name,
-                    navigator => navigator.NavigateTo(new EquipmentListScreen(_equipmentCatalog, category)))));
+                    navigator => navigator.NavigateTo(
+                        new EquipmentListScreen(_equipmentCatalog, category, _tableRepository)))));
             }
         }
         catch (DbException)
@@ -35,7 +40,7 @@ public sealed class EquipmentCategoryScreen : MenuScreenBase
         }
 
         options.Add(new MenuOption("BACK TO MAIN MENU", navigator =>
-            navigator.NavigateTo(new HomeMenuScreen(_equipmentCatalog))));
+            navigator.NavigateTo(new HomeMenuScreen(_equipmentCatalog, _tableRepository))));
         _options = options;
     }
 
