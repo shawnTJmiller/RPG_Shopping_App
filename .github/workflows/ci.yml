@@ -8,6 +8,17 @@ jobs:
   dotnet:
     runs-on: windows-latest
     steps:
+      - name: Validate pull request target
+        if: github.event_name == 'pull_request'
+        shell: pwsh
+        env:
+          BASE_BRANCH: ${{ github.event.pull_request.base.ref }}
+          HEAD_BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          if ($env:BASE_BRANCH -eq 'main' -and $env:HEAD_BRANCH -ne 'staging') {
+            Write-Error "Only pull requests from 'staging' may target 'main'. Send feature branch pull requests to 'staging'."
+            exit 1
+          }
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
